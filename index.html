@@ -33,6 +33,7 @@ header{color:#fff;padding:calc(18px + var(--sat)) 20px 18px}header .d{color:#ffe
 .nx{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--lig);width:100%;text-align:left;background:none;border-width:0 0 1px}.nx b{width:56px;flex:none;color:var(--pet);font-variant-numeric:tabular-nums}.nx span{flex:1}.nx i{font-style:normal;color:var(--gris);font-size:14px;white-space:nowrap}
 .pn{display:flex;gap:10px;margin-top:18px}.pn button{flex:1;min-height:46px;border:0;border-radius:10px;background:var(--sab);color:var(--pet);font-weight:600}.pn button:disabled{opacity:.35}
 .ch{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--lig);padding:13px 0}.ch .o{width:26px;height:26px;border:2px solid var(--pet);border-radius:7px;flex:none;display:grid;place-items:center;color:transparent}.ch.f .o{background:var(--pet);color:#fff}.ch.f b{text-decoration:line-through;color:var(--gris)}.ch p{margin:2px 0 0;font-size:15px;color:#34464e}
+.sj{border-left:6px solid var(--c);padding:2px 0 2px 12px;margin:28px 0 6px}.sj b{display:block;font-size:19px;line-height:1.25;color:var(--c)}.sj span{font-size:15px;color:#34464e}
 /* jours, carte, billets */
 .seg{position:sticky;top:0;z-index:5;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:calc(8px + var(--sat)) 12px 8px;border-bottom:1px solid var(--lig)}.seg button{min-height:46px;border:0;border-radius:10px;background:var(--sab);font-weight:600;font-size:15px;line-height:1.1}.seg button.a{color:#fff;background:var(--c)}
 #v-jours header{padding-top:18px}
@@ -109,7 +110,7 @@ function maint(doux){
   }
   if(doux&&h===dernier)return;dernier=h;$('#v-now').innerHTML=h;
 }
-const lus=()=>JSON.parse(mem.get('sacs')||'[]');
+const lus=()=>JSON.parse(mem.get('sacs')||'[]').filter(x=>x.includes('|'));
 const sacs=()=>`<button class="bl" data-b="b_sacs" style="background:#12414f"><span>Nos sacs<small>${lus().length} sur ${D.ns} prêts</small></span></button>`;
 function cocher(){const f=lus();document.querySelectorAll('#ov [data-s]').forEach(b=>{const o=f.includes(b.dataset.s);b.classList.toggle('f',o);b.setAttribute('aria-pressed',o)});document.querySelectorAll('main [data-b=b_sacs] small').forEach(x=>x.textContent=`${f.length} sur ${D.ns} prêts`)}
 const suite=(i,k,n)=>steps.slice(i,i+k).map((s,a)=>`<button class="nx" data-e="${i+a}"><b>${s.h}</b><span>${s.texte}</span>${s.t>n&&s.t-n<216e5?`<i>${dans(s.t-n)}</i>`:s.t>n&&n>=steps[0].t&&s.t-n<1728e5?`<i>${new Date(s.t).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris',weekday:'long'})}</i>`:''}</button>`).join('');
