@@ -87,7 +87,7 @@ function demarrer(){
   $('#v-aide').innerHTML=D.s.aide+D.s.metro+'<div class="in">'+sacs()+'</div>';
   $('#v-carte').innerHTML='<header style="background:#12262e"><div class="d">Une couleur par jour</div><h1>La carte</h1><div class="sb">Agrandir avec deux doigts.</div></header><div class="carte">'+D.carte+'<div class="zm"><button data-z="1.5" aria-label="Agrandir">+</button><button data-z="0.667" aria-label="Réduire">−</button></div></div><div class="in"><div class="t2">Y aller avec Google Maps</div>'+D.lieux+'<p style="font-size:13px;color:#4a5c64">Données de la carte © les contributeurs OpenStreetMap</p></div>';
   carte();const i=JO.findIndex(j=>DA[j[0]==='jeu'?'jeu1':j[0]]===new Date(now()).toLocaleDateString('sv',{timeZone:'Europe/Paris'}));jour(Math.max(0,i));maint();voir('now');
-  setInterval(()=>{if(!document.hidden)maint(true)},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){cur=null;maint();if(!$('#ov').hidden)veille()}});
+  setInterval(()=>{if(!document.hidden)maint(true)},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){cur=null;maint();if(!$('#ov').hidden)veille();if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}});
 }
 function voir(v){for(const k in IC){$('#v-'+k).hidden=k!==v;$(`#nav [data-v=${k}]`).classList.toggle('a',k===v)}scrollTo(0,0);if(v==='carte')requestAnimationFrame(()=>carte.cadre())}
 function jour(i){const j=JO[i];$('#v-jours').innerHTML='<div class="seg">'+JO.map((x,n)=>`<button data-j="${n}" class="${n===i?'a':''}" style="--c:${x[4]}">${x[1].slice(0,3)}. ${x[2]}</button>`).join('')+'</div>'+j[3].map(k=>D.s[k]).join('')}
@@ -100,7 +100,7 @@ function maint(doux){
     const tmp=document.createElement('div');tmp.innerHTML=D.s.debut;const f=JSON.parse(mem.get('faits')||'[]');
     const jr=new Date(n).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long'});
     h=`<div class="mt" style="background:#12414f"><div class="d">${jr[0].toUpperCase()+jr.slice(1)}</div><h1>Départ ${dans(steps[0].t-n)}</h1><div class="q1">Demain à ${steps[0].h}, ${steps[0].texte.replace(/^A/,'a')}.</div></div><div class="in">`.replace('Demain à',new Date(n).getDate()===31?'À':'Jeudi à')
-    +inst()+'<div class="t2">À faire avant de partir</div>'+[...tmp.querySelectorAll('.s')].map((s,k)=>{const t=s.querySelector('b').textContent;return`<button class="ch ${f.includes(t)?'f':''}" data-c="${t}" aria-pressed="${f.includes(t)}">${COCHE}<span><b>${t}</b><p>${s.querySelector('p').textContent}</p></span></button>`}).join('')+sacs()
+    +sacs()+inst()+'<div class="t2">À faire avant de partir</div>'+[...tmp.querySelectorAll('.s')].map((s,k)=>{const t=s.querySelector('b').textContent;return`<button class="ch ${f.includes(t)?'f':''}" data-c="${t}" aria-pressed="${f.includes(t)}">${COCHE}<span><b>${t}</b><p>${s.querySelector('p').textContent}</p></span></button>`}).join('')
     +'<div class="t2">Jeudi matin</div>'+suite(0,4,n)+'</div>';
   }else{
     const s=steps[i],x=steps[i+1],ici=i===reel,fini=ici&&!x&&n>s.t+36e5;
