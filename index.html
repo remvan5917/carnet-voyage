@@ -83,7 +83,7 @@ function demarrer(){
   steps.sort((a,b)=>a.t-b.t);
   $('#nav').innerHTML=Object.entries(IC).map(([k,[t,p]])=>`<button data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('');
   $('#v-billets').innerHTML='<header style="background:#12262e"><div class="d">Tous nos QR codes</div><h1>Nos billets</h1><div class="sb">Toucher un billet pour l’ouvrir en grand.</div></header><div class="in">'+BI.map(b=>`<button class="bl" data-b="${b[0]}" style="background:${JO[b[3]][4]}"><span>${b[1]}<small>${b[2]}</small></span></button>`).join('')+D.avion+'</div>';
-  $('#v-aide').innerHTML=D.s.aide+D.s.metro;
+  $('#v-aide').innerHTML=D.s.aide+D.s.metro+'<div class="in">'+sacs()+'</div>';
   $('#v-carte').innerHTML='<header style="background:#12262e"><div class="d">Une couleur par jour</div><h1>La carte</h1><div class="sb">Agrandir avec deux doigts.</div></header><div class="carte">'+D.carte+'<div class="zm"><button data-z="1.5" aria-label="Agrandir">+</button><button data-z="0.667" aria-label="Réduire">−</button></div></div><div class="in"><div class="t2">Y aller avec Google Maps</div>'+D.lieux+'<p style="font-size:13px;color:#4a5c64">Données de la carte © les contributeurs OpenStreetMap</p></div>';
   carte();const i=JO.findIndex(j=>DA[j[0]==='jeu'?'jeu1':j[0]]===new Date(now()).toLocaleDateString('sv',{timeZone:'Europe/Paris'}));jour(Math.max(0,i));maint();voir('now');
   setInterval(()=>{if(!document.hidden)maint(true)},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){cur=null;maint();if(!$('#ov').hidden)veille()}});
@@ -99,7 +99,7 @@ function maint(doux){
     const tmp=document.createElement('div');tmp.innerHTML=D.s.debut;const f=JSON.parse(mem.get('faits')||'[]');
     const jr=new Date(n).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long'});
     h=`<div class="mt" style="background:#12414f"><div class="d">${jr[0].toUpperCase()+jr.slice(1)}</div><h1>Départ ${dans(steps[0].t-n)}</h1><div class="q1">Demain à ${steps[0].h}, ${steps[0].texte.replace(/^A/,'a')}.</div></div><div class="in">`.replace('Demain à',new Date(n).getDate()===31?'À':'Jeudi à')
-    +inst()+'<div class="t2">À faire avant de partir</div>'+[...tmp.querySelectorAll('.s')].map((s,k)=>{const t=s.querySelector('b').textContent;return`<button class="ch ${f.includes(t)?'f':''}" data-c="${t}" aria-pressed="${f.includes(t)}">${COCHE}<span><b>${t}</b><p>${s.querySelector('p').textContent}</p></span></button>`}).join('')+(tmp.querySelector('.box')||{}).outerHTML
+    +inst()+'<div class="t2">À faire avant de partir</div>'+[...tmp.querySelectorAll('.s')].map((s,k)=>{const t=s.querySelector('b').textContent;return`<button class="ch ${f.includes(t)?'f':''}" data-c="${t}" aria-pressed="${f.includes(t)}">${COCHE}<span><b>${t}</b><p>${s.querySelector('p').textContent}</p></span></button>`}).join('')+sacs()
     +'<div class="t2">Jeudi matin</div>'+suite(0,4,n)+'</div>';
   }else{
     const s=steps[i],x=steps[i+1],ici=i===reel,fini=ici&&!x&&n>s.t+36e5;
@@ -109,12 +109,15 @@ function maint(doux){
   }
   if(doux&&h===dernier)return;dernier=h;$('#v-now').innerHTML=h;
 }
+const lus=()=>JSON.parse(mem.get('sacs')||'[]');
+const sacs=()=>`<button class="bl" data-b="b_sacs" style="background:#12414f"><span>Nos sacs<small>${lus().length} sur ${D.ns} prêts</small></span></button>`;
+function cocher(){const f=lus();document.querySelectorAll('#ov [data-s]').forEach(b=>{const o=f.includes(b.dataset.s);b.classList.toggle('f',o);b.setAttribute('aria-pressed',o)});document.querySelectorAll('main [data-b=b_sacs] small').forEach(x=>x.textContent=`${f.length} sur ${D.ns} prêts`)}
 const suite=(i,k,n)=>steps.slice(i,i+k).map((s,a)=>`<button class="nx" data-e="${i+a}"><b>${s.h}</b><span>${s.texte}</span>${s.t>n&&s.t-n<216e5?`<i>${dans(s.t-n)}</i>`:s.t>n&&n>=steps[0].t&&s.t-n<1728e5?`<i>${new Date(s.t).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris',weekday:'long'})}</i>`:''}</button>`).join('');
 const appli=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function inst(){if(appli())return'';return'<div class="box w"><b>Mettre l’appli sur ce téléphone</b><br>'+(IOS?'Toucher le bouton Partager de Safari, puis « Sur l’écran d’accueil ». L’ouvrir ensuite une fois avec internet.':prompt_?'<button class="bt" data-inst>Installer</button>':'Dans Chrome, ouvrir le menu ⋮, puis « Ajouter à l’écran d’accueil ».')+'</div>'}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e;if(D)maint()});addEventListener('appinstalled',()=>{prompt_=null;if(D)maint()});
 async function veille(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
-function billet(id){$('#ov').innerHTML='<button class="x">Fermer</button>'+D.s[id];$('#ov').hidden=false;$('#ov').scrollTop=0;document.body.style.overflow='hidden';history.pushState({b:1},'');veille();$('#ov .x').focus({preventScroll:true})}
+function billet(id){$('#ov').innerHTML='<button class="x">Fermer</button>'+D.s[id].replaceAll('COCHE',COCHE);cocher();$('#ov').hidden=false;$('#ov').scrollTop=0;document.body.style.overflow='hidden';history.pushState({b:1},'');veille();$('#ov .x').focus({preventScroll:true})}
 function fermer(){if($('#ov').hidden)return;$('#ov').hidden=true;document.body.style.overflow='';if(lock){lock.release().catch(()=>{});lock=null}}
 addEventListener('popstate',fermer);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)history.back()});
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
@@ -124,6 +127,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   if(d.e){cur=+d.e;maint();return scrollTo(0,0)}
   if(d.p){if(d.p==='0')cur=null;else{const n=now(),r=steps.filter(s=>s.t<=n).length-1;cur=(cur===null?r:cur)+ +d.p}maint();return scrollTo(0,0)}
   if(d.c){const f=JSON.parse(mem.get('faits')||'[]'),k=f.indexOf(d.c);k<0?f.push(d.c):f.splice(k,1);mem.set('faits',JSON.stringify(f));return maint()}
+  if(d.s){const f=lus(),k=f.indexOf(d.s);k<0?f.push(d.s):f.splice(k,1);mem.set('sacs',JSON.stringify(f));return cocher()}
+  if(d.vide){if(confirm('Tout décocher ?')){mem.set('sacs','[]');cocher()}return}
   if('inst'in d&&prompt_){prompt_.prompt();return}
   if(d.z)carte.zoom(+d.z)});
 function carte(){const c=$('.carte'),s=c.querySelector('svg'),P=new Map();let k=1,x=0,y=0,min=.4;
